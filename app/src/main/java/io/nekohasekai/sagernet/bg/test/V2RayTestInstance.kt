@@ -92,7 +92,7 @@ class V2RayTestInstance(
      */
     suspend fun startAndTestConnection(): Int {
         startInstance()
-        return Libexclavecore.urlTest(v2rayPoint, "", link, timeout)
+        return Libexclavecore.urlTest(v2rayPoint, "", link, timeout, DataStore.unifiedDelay)
     }
 
     @Volatile
