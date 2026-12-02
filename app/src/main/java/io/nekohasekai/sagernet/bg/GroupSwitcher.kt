@@ -64,4 +64,35 @@ object GroupSwitcher {
         }
     }
 
+    /**
+     * Short emoji markers showing what the profile is attached to:
+     * wifi / mobile network targets and quick-settings tile slots.
+     */
+    fun profileMarkers(profileId: Long): String {
+        var m = ""
+        if (DataStore.netTarget(NetworkSwitcher.ROLE_WIFI) == "p:$profileId") m += "\uD83D\uDDDC"   // 🛜
+        if (DataStore.netTarget(NetworkSwitcher.ROLE_MOBILE) == "p:$profileId") m += "\uD83D\uDCF6" // 📶
+        for (slot in 1..QS_TILE_SLOTS) {
+            if (DataStore.qsTileTarget(slot) == "p:$profileId") m += "\uD83D\uDCCC$slot"            // 📌N
+        }
+        return m
+    }
+
+    /**
+     * Same markers for a group-level target (network role or tile bound to the whole group).
+     */
+    fun groupMarkers(groupId: Long): String {
+        var m = ""
+        if (DataStore.netTarget(NetworkSwitcher.ROLE_WIFI) == "g:$groupId"
+            || DataStore.groupNetRole(groupId) == NetworkSwitcher.ROLE_WIFI) m += "\uD83D\uDDDC"
+        if (DataStore.netTarget(NetworkSwitcher.ROLE_MOBILE) == "g:$groupId"
+            || DataStore.groupNetRole(groupId) == NetworkSwitcher.ROLE_MOBILE) m += "\uD83D\uDCF6"
+        for (slot in 1..QS_TILE_SLOTS) {
+            if (DataStore.qsTileTarget(slot) == "g:$groupId" || DataStore.qsTileGroup(slot) == groupId) {
+                m += "\uD83D\uDCCC$slot"
+            }
+        }
+        return m
+    }
+
 }

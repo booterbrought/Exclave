@@ -276,6 +276,10 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var speedTestURL by configurationStore.string(Key.SPEED_TEST_URL) { SPEED_TEST_URL }
     var speedTestThreshold by configurationStore.stringToInt(Key.SPEED_TEST_THRESHOLD) { 200 }
     var speedTestDuration by configurationStore.stringToInt(Key.SPEED_TEST_DURATION) { 10 }
+    var speedTestNameFilter by configurationStore.string(Key.SPEED_TEST_NAME_FILTER) { SPEED_TEST_NAME_FILTER }
+
+    var autoSwitchSuppressed by configurationStore.boolean(Key.AUTO_SWITCH_SUPPRESSED)
+    var lastNetRole by configurationStore.string(Key.LAST_NET_ROLE)
 
     // quick settings tiles per subscription group
     fun qsTileGroup(slot: Int): Long? =

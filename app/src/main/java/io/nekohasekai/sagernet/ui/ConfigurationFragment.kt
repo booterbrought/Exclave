@@ -57,6 +57,7 @@ import com.google.android.material.tabs.TabLayoutMediator
 import io.nekohasekai.sagernet.*
 import io.nekohasekai.sagernet.aidl.TrafficStats
 import io.nekohasekai.sagernet.bg.BaseService
+import io.nekohasekai.sagernet.bg.GroupSwitcher
 import io.nekohasekai.sagernet.bg.NetworkSwitcher
 import io.nekohasekai.sagernet.bg.QS_TILE_SLOTS
 import io.nekohasekai.sagernet.bg.tileIconRes
@@ -228,12 +229,15 @@ class ConfigurationFragment @JvmOverloads constructor(
 
         TabLayoutMediator(tabLayout, groupPager) { tab, position ->
             if (adapter.groupList.size > position) {
-                tab.text = adapter.groupList[position].displayName()
+                val group = adapter.groupList[position]
+                tab.text = group.displayName() + GroupSwitcher.groupMarkers(group.id)
             }
             // keep group tabs reachable with the D-pad on TV
             tab.view.isFocusable = true
             tab.view.isClickable = true
-            tab.view.setOnLongClickListener { // clear toast
+            tab.view.setOnLongClickListener {
+                val g = adapter.groupList.getOrNull(position)
+                if (g != null) showTabAttachDialog(g)
                 true
             }
         }.attach()
@@ -697,6 +701,9 @@ class ConfigurationFragment @JvmOverloads constructor(
             R.id.action_connection_speed_test -> {
                 runSpeedTest(quick = true)
             }
+            R.id.action_connection_speed_test_white -> {
+                runSpeedTest(quick = true, nameFilter = true)
+            }
             R.id.action_connection_speed_test_full -> {
                 runSpeedTest(quick = false)
             }
@@ -878,6 +885,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                         runOnDefaultDispatcher {
                             DataStore.selectedProxy = profile.id
                             DataStore.putGroupLastProfile(profile.groupId, profile.id)
+                            DataStore.autoSwitchSuppressed = true
                             if (DataStore.startedProfile == profile.id) {
                                 return@runOnDefaultDispatcher
                             }
@@ -1053,6 +1061,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                     DataStore.putGroupNetRole(targetGroup.id, "")
                 }
             }
+            GroupManager.postReload(DataStore.currentGroupId())
         }
     }
 
@@ -1195,6 +1204,70 @@ class ConfigurationFragment @JvmOverloads constructor(
         }
     }
 
+    private fun showProfileAttachDialog(profile: ProxyEntity) {
+        runOnDefaultDispatcher {
+            onMainDispatcher {
+            val items = arrayOf(
+                getString(R.string.network_wifi),
+                getString(R.string.network_mobile),
+                getString(R.string.qs_tile_assign),
+                getString(R.string.network_none),
+            )
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(profile.displayName())
+                .setItems(items) { _, which ->
+                    runOnDefaultDispatcher {
+                        when (which) {
+                            0 -> applyNetworkRole(NetworkSwitcher.ROLE_WIFI, targetGroup = null, targetProfile = profile)
+                            1 -> applyNetworkRole(NetworkSwitcher.ROLE_MOBILE, targetGroup = null, targetProfile = profile)
+                            2 -> showTileSlotPicker { slot ->
+                                runOnDefaultDispatcher {
+                                    DataStore.putQsTileTarget(slot, "p:${profile.id}")
+                                    DataStore.putQsTileGroup(slot, null)
+                                    GroupManager.postReload(DataStore.currentGroupId())
+                                }
+                            }
+                            else -> applyNetworkRole("", targetGroup = null, targetProfile = profile)
+                        }
+                        if (which != 2) GroupManager.postReload(DataStore.currentGroupId())
+                    }
+                }
+                .show()
+            }
+        }
+    }
+
+    private fun showTabAttachDialog(group: ProxyGroup) {
+        runOnDefaultDispatcher {
+            onMainDispatcher {
+            val items = arrayOf(
+                getString(R.string.network_wifi),
+                getString(R.string.network_mobile),
+                getString(R.string.qs_tile_assign),
+            )
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(group.displayName())
+                .setItems(items) { _, which ->
+                    runOnDefaultDispatcher {
+                        when (which) {
+                            0 -> applyNetworkRole(NetworkSwitcher.ROLE_WIFI, targetGroup = group, targetProfile = null)
+                            1 -> applyNetworkRole(NetworkSwitcher.ROLE_MOBILE, targetGroup = group, targetProfile = null)
+                            else -> showTileSlotPicker { slot ->
+                                runOnDefaultDispatcher {
+                                    DataStore.putQsTileGroup(slot, group.id)
+                                    DataStore.putQsTileTarget(slot, "")
+                                    GroupManager.postReload(DataStore.currentGroupId())
+                                }
+                            }
+                        }
+                        if (which != 2) GroupManager.postReload(DataStore.currentGroupId())
+                    }
+                }
+                .show()
+            }
+        }
+    }
+
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun requestAddTile(slot: Int, label: String) {
         val statusBarManager =
@@ -1208,7 +1281,7 @@ class ConfigurationFragment @JvmOverloads constructor(
     }
 
     @Suppress("EXPERIMENTAL_API_USAGE")
-    fun runSpeedTest(quick: Boolean) {
+    fun runSpeedTest(quick: Boolean, nameFilter: Boolean = false) {
         val test = TestDialog()
         val dialog = test.builder.show()
         dialog.getButton(DialogInterface.BUTTON_NEUTRAL).isEnabled = false
@@ -1220,7 +1293,23 @@ class ConfigurationFragment @JvmOverloads constructor(
             profilesUnfiltered = profilesUnfiltered.filter {
                 !it.useBrowserForwarder()
             }
+            if (nameFilter) {
+                val words = DataStore.speedTestNameFilter.split(',', ';', ' ')
+                    .map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                if (words.isNotEmpty()) {
+                    profilesUnfiltered = profilesUnfiltered.filter { p ->
+                        val name = p.displayName().lowercase()
+                        words.any { name.contains(it) }
+                    }
+                }
+            }
             val profiles = ConcurrentLinkedQueue(profilesUnfiltered)
+            if (profiles.isEmpty()) {
+                test.close()
+                dialog.dismiss()
+                onMainDispatcher { snackbar(R.string.speed_test_no_matching).show() }
+                return@runOnDefaultDispatcher
+            }
 
             val profileCount = profilesUnfiltered.size
             var finishedProfileCount = 0
@@ -1996,6 +2085,10 @@ class ConfigurationFragment @JvmOverloads constructor(
                 } else {
                     val pa = activity as MainActivity
 
+                    view.setOnLongClickListener {
+                        requirePrent().showProfileAttachDialog(entity)
+                        true
+                    }
                     view.setOnClickListener {
                         runOnDefaultDispatcher {
                             val id = entity.id
@@ -2005,6 +2098,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                                 DataStore.selectedProxy = id
                                 DataStore.putGroupLastProfile(entity.groupId, id)
                             }
+                            DataStore.autoSwitchSuppressed = true
 
                             if (update) {
                                 onMainDispatcher {
@@ -2097,7 +2191,7 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 entity = proxyEntity
 
-                profileName.text = proxyEntity.displayName()
+                profileName.text = proxyEntity.displayName() + GroupSwitcher.profileMarkers(proxyEntity.id)
                 profileType.text = proxyEntity.displayType()
 
                 var rx = proxyEntity.rx

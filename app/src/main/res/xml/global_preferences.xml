@@ -255,6 +255,12 @@
             app:key="speedTestDuration"
             app:title="@string/speed_test_duration"
             app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="белый,white,бс"
+            app:icon="@drawable/ic_baseline_speed_24"
+            app:key="speedTestNameFilter"
+            app:title="@string/speed_test_name_filter"
+            app:useSimpleSummaryProvider="true" />
         <SwitchPreference
             app:icon="@drawable/baseline_construction_24"
             app:key="realityDisableX25519Mlkem768"

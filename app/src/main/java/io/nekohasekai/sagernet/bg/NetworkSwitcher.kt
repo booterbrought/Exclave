@@ -77,6 +77,18 @@ object NetworkSwitcher {
         }
         val running = SagerDatabase.proxyDao.getById(DataStore.startedProfile) ?: return
 
+        // a manual switch (app / tile) pauses auto-switching until the network type changes
+        val lastRole = DataStore.lastNetRole
+        if (DataStore.autoSwitchSuppressed && role == lastRole) {
+            Logs.d("auto-switch: manual override active, skipping")
+            return
+        }
+        if (role != lastRole) {
+            DataStore.lastNetRole = role
+            DataStore.autoSwitchSuppressed = false
+            Logs.d("auto-switch: network changed ${lastRole ?: "none"} -> $role")
+        }
+
         switchLock.withLock {
             // one network change fires a burst of events: reload only once
             val now = SystemClock.elapsedRealtime()

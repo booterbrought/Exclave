@@ -22,6 +22,7 @@ package io.nekohasekai.sagernet
 const val CONNECTION_TEST_URL = "https://www.google.com/generate_204"
 const val SPEED_TEST_URL = "https://speed.cloudflare.com/__down?bytes=104857600"
 const val SPEED_TEST_CONNECT_TIMEOUT = 2000
+const val SPEED_TEST_NAME_FILTER = "белый,white,бс"
 
 // speedTestStatus values
 const val SPEED_TEST_STATUS_UNTESTED = 0
@@ -98,6 +99,9 @@ object Key {
     const val SPEED_TEST_URL = "speedTestURL"
     const val SPEED_TEST_THRESHOLD = "speedTestThreshold"
     const val SPEED_TEST_DURATION = "speedTestDuration"
+    const val SPEED_TEST_NAME_FILTER = "speedTestNameFilter"
+    const val AUTO_SWITCH_SUPPRESSED = "autoSwitchSuppressed"
+    const val LAST_NET_ROLE = "lastNetRole"
     const val AUTO_SWITCH_NETWORK = "autoSwitchNetwork"
     const val PROBE_URL = "probeUrl"
     const val PROBE_INTERVAL = "probeInterval"

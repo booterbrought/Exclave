@@ -225,6 +225,7 @@ abstract class GroupTileService : BaseTileService(), SagerConnection.Callback {
     }
 
     private suspend fun switchTo(target: TileTarget, state: BaseService.State) {
+        DataStore.autoSwitchSuppressed = true
         when (target) {
             is ProfileTarget -> GroupSwitcher.switchToProfile(target.profile.id, state)
             is GroupTarget -> GroupSwitcher.switchTo(target.group.id, state)
