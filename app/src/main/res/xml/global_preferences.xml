@@ -491,6 +491,14 @@
             app:title="@string/fab_style"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreference
+            app:icon="@drawable/ic_baseline_timelapse_24"
+            app:key="disableToggleShortcut"
+            app:title="@string/disable_toggle_shortcut" />
+        <SwitchPreference
+            app:icon="@drawable/ic_baseline_timelapse_24"
+            app:key="disableTaskerIntegration"
+            app:title="@string/disable_tasker_integration" />
+        <SwitchPreference
             app:icon="@drawable/ic_baseline_shutter_speed_24"
             app:key="useIECUnit"
             app:summary="@string/use_iec_unit_sum"
@@ -503,6 +511,16 @@
             app:dialogMessage="Example: 127.0.0.1:6060\nOpen http://127.0.0.1:6060/debug/pprof in your browser."
             app:key="pprofServer"
             app:title="pprof server listening address"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:dialogMessage="This is set after Go runtime initialization. Therefore, not all GODEBUG can take effect."
+            app:key="goDebug"
+            app:title="GODEBUG"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:dialogMessage="This is set after Go runtime initialization. Therefore, not all environment variables can take effect.\nExample:\nkey1=value1\nkey2=value2"
+            app:key="environmentVariables"
+            app:title="Environment variables"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:dialogMessage="For testing purpose only.\nBreaking changes are expected.\nNo guarantee of existence."
