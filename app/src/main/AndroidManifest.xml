@@ -370,6 +370,36 @@
         </service>
 
         <service
+            android:name="io.nekohasekai.sagernet.bg.AutoSwitchTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_autoswitch"
+            android:label="@string/tile_auto_switch"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            tools:targetApi="n">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="io.nekohasekai.sagernet.bg.PretestTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_pretest"
+            android:label="@string/tile_pretest_whites"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            tools:targetApi="n">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
             android:name="io.nekohasekai.sagernet.bg.GroupTileService5"
             android:exported="true"
             android:icon="@drawable/ic_tile_group_5"

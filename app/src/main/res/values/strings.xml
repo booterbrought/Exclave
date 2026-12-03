@@ -182,6 +182,8 @@
     <string name="share">Share</string>
     <string name="add_profile">Add profile</string>
     <string name="nav_find_white">Auto-find white server</string>
+    <string name="tile_auto_switch">Auto-switch by network</string>
+    <string name="tile_pretest_whites">Pre-test whites on mobile</string>
     <string name="auto_pretest_whites">Pre-test whites on mobile</string>
     <string name="auto_pretest_whites_sum">Every 30 minutes while on Wi-Fi, white servers are tested over the mobile network. If the assigned one is dead, a working one is assigned automatically.</string>
     <string name="subscription_updated">Subscription updated: %s</string>

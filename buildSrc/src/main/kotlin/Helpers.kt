@@ -200,7 +200,9 @@ fun Project.setupApp() {
         defaultConfig.versionName = verName
         buildTypes.getByName("release") {
             isMinifyEnabled = true
-            isShrinkResources = true
+            // fork: keep resources — the shrinker was stripping newly added
+            // SwitchPreference entries from global_preferences.xml
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 file("proguard-rules.pro")
