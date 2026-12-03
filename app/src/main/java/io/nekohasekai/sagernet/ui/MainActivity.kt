@@ -38,6 +38,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.IdRes
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.ActivityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -55,6 +56,7 @@ import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.aidl.TrafficStats
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.WhiteFinder
+import io.nekohasekai.sagernet.bg.WhitePretestUpdater
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
@@ -92,6 +94,7 @@ class MainActivity : ThemedActivity(),
         }
 
         binding = LayoutMainBinding.inflate(layoutInflater)
+        setupDrawerToggles()
         when (DataStore.fabStyle) {
             FabStyle.SagerNet -> {
                 binding.stats.fabAlignmentMode = FAB_ALIGNMENT_MODE_END
@@ -336,6 +339,28 @@ class MainActivity : ThemedActivity(),
                     R.string.profile_requiring_plugin, profileName, getString(pluginEntity.nameId)
                 )
             ).show()
+    }
+
+    private fun setupDrawerToggles() {
+        for (nav in listOf(binding.navView, binding.navViewBlack)) {
+            nav.menu.findItem(R.id.nav_toggle_auto_switch)?.actionView?.let { view ->
+                val sw = view as androidx.appcompat.widget.SwitchCompat
+                sw.isChecked = DataStore.autoSwitchNetwork
+                sw.setOnCheckedChangeListener { _, checked ->
+                    DataStore.autoSwitchNetwork = checked
+                }
+            }
+            nav.menu.findItem(R.id.nav_toggle_pretest)?.actionView?.let { view ->
+                val sw = view as androidx.appcompat.widget.SwitchCompat
+                sw.isChecked = DataStore.autoPretestWhites
+                sw.setOnCheckedChangeListener { _, checked ->
+                    DataStore.autoPretestWhites = checked
+                    runOnDefaultDispatcher {
+                        runCatching { WhitePretestUpdater.reconfigure() }
+                    }
+                }
+            }
+        }
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <group android:checkableBehavior="single">
         <item
@@ -28,6 +29,19 @@
             android:id="@+id/nav_add_profile"
             android:icon="@drawable/ic_action_note_add"
             android:title="@string/add_profile" />
+    </group>
+
+    <group android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_toggle_auto_switch"
+            android:title="@string/auto_switch_network"
+            app:actionViewClass="androidx.appcompat.widget.SwitchCompat"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/nav_toggle_pretest"
+            android:title="@string/auto_pretest_whites"
+            app:actionViewClass="androidx.appcompat.widget.SwitchCompat"
+            app:showAsAction="never" />
     </group>
 
     <group android:checkableBehavior="none">

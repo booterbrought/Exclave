@@ -231,6 +231,12 @@
             app:key="autoSwitchNetwork"
             app:summary="@string/auto_switch_network_sum"
             app:title="@string/auto_switch_network" />
+        <SwitchPreference
+            app:defaultValue="false"
+            app:icon="@drawable/ic_baseline_speed_24"
+            app:key="autoPretestWhites"
+            app:summary="@string/auto_pretest_whites_sum"
+            app:title="@string/auto_pretest_whites" />
         <EditTextPreference
             app:defaultValue="3"
             app:icon="@drawable/ic_baseline_speed_24"
