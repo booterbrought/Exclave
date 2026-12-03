@@ -20,7 +20,7 @@
 package io.nekohasekai.sagernet
 
 const val CONNECTION_TEST_URL = "https://www.google.com/generate_204"
-const val SPEED_TEST_URL = "https://speed.cloudflare.com/__down?bytes=104857600"
+const val SPEED_TEST_URL = "https://raw.githubusercontent.com/litterinchina/large-file-download-test/refs/heads/master/20M.txt"
 const val SPEED_TEST_CONNECT_TIMEOUT = 2000
 const val SPEED_TEST_NAME_FILTER = "белый,white,бс"
 
