@@ -35,7 +35,7 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import android.service.quicksettings.TileService as BaseTileService
 
-const val QS_TILE_SLOTS = 6
+const val QS_TILE_SLOTS = 5
 
 @RequiresApi(24)
 fun tileServiceClass(slot: Int): Class<*> = when (slot) {
@@ -99,10 +99,12 @@ abstract class GroupTileService : BaseTileService(), SagerConnection.Callback {
     }
 
     override fun onTileRemoved() {
-        // tile was removed from the panel: drop the binding
-        runOnDefaultDispatcher {
-            DataStore.putQsTileGroup(slot, null)
-            DataStore.putQsTileTarget(slot, null)
+        // tile was removed from the panel: drop the binding (optional slots only)
+        if (slot >= 3) {
+            runOnDefaultDispatcher {
+                DataStore.putQsTileGroup(slot, null)
+                DataStore.putQsTileTarget(slot, null)
+            }
         }
         super.onTileRemoved()
     }
@@ -139,7 +141,37 @@ abstract class GroupTileService : BaseTileService(), SagerConnection.Callback {
      * What this tile is bound to: an explicit profile, an explicit group, or the legacy
      * group binding. Null when unbound or the bound profile/group no longer exists.
      */
-    private fun resolveTarget(): TileTarget? {
+    private fun resolveTarget(): TileTarget? = when (slot) {
+        1 -> roleTarget(NetworkSwitcher.ROLE_WIFI)
+        2 -> roleTarget(NetworkSwitcher.ROLE_MOBILE)
+        else -> freeSlotTarget(slot)
+    }
+
+    /**
+     * Tile bound to a network role: its target is whatever is assigned to that network
+     * (an explicit profile, a group, or the legacy per-group role).
+     */
+    private fun roleTarget(role: String): TileTarget? {
+        val explicit = DataStore.netTarget(role)
+        if (!explicit.isNullOrEmpty()) {
+            return when {
+                explicit.startsWith("p:") -> SagerDatabase.proxyDao.getById(
+                    explicit.removePrefix("p:").toLongOrNull() ?: return null
+                )?.let { ProfileTarget(it) }
+                explicit.startsWith("g:") -> SagerDatabase.groupDao.getById(
+                    explicit.removePrefix("g:").toLongOrNull() ?: return null
+                )?.let { GroupTarget(it, GroupSwitcher.pickProfile(it.id)) }
+                else -> null
+            }
+        }
+        // legacy per-group role
+        val group = SagerDatabase.groupDao.allGroups()
+            .firstOrNull { DataStore.groupNetRole(it.id) == role } ?: return null
+        return GroupTarget(group, GroupSwitcher.pickProfile(group.id))
+    }
+
+    /** Optional slot: explicit "p:"/"g:" target or the legacy group binding. */
+    private fun freeSlotTarget(slot: Int): TileTarget? {
         val explicit = DataStore.qsTileTarget(slot)
         if (!explicit.isNullOrEmpty()) {
             return when {

@@ -294,6 +294,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var autoSwitchSuppressed by configurationStore.boolean(Key.AUTO_SWITCH_SUPPRESSED)
     var lastNetRole by configurationStore.string(Key.LAST_NET_ROLE)
 
+    var autoPretestWhites by configurationStore.boolean(Key.AUTO_PRETEST_WHITES) { true }
+
+    fun speedTestNameFilterWords(): List<String> =
+        speedTestNameFilter.split(',', ';', ' ').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+
     // quick settings tiles per subscription group
     fun qsTileGroup(slot: Int): Long? =
         configurationStore.getString("qsTileGroup$slot")?.toLongOrNull()

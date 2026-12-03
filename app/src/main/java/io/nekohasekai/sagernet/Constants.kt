@@ -103,6 +103,7 @@ object Key {
     const val SPEED_TEST_DURATION = "speedTestDuration"
     const val SPEED_TEST_NAME_FILTER = "speedTestNameFilter"
     const val AUTO_SWITCH_SUPPRESSED = "autoSwitchSuppressed"
+    const val AUTO_PRETEST_WHITES = "autoPretestWhites"
     const val LAST_NET_ROLE = "lastNetRole"
     const val AUTO_SWITCH_NETWORK = "autoSwitchNetwork"
     const val PROBE_URL = "probeUrl"

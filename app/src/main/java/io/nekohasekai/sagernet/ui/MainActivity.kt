@@ -54,6 +54,7 @@ import io.nekohasekai.sagernet.aidl.AppStats
 import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.aidl.TrafficStats
 import io.nekohasekai.sagernet.bg.BaseService
+import io.nekohasekai.sagernet.bg.WhiteFinder
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
@@ -367,6 +368,16 @@ class MainActivity : ThemedActivity(),
                     binding.fragmentHolder.post {
                         (supportFragmentManager.findFragmentById(R.id.fragment_holder)
                                 as? ConfigurationFragment)?.showAddProfileMenu()
+                    }
+                }
+                return true
+            }
+            R.id.nav_find_white -> {
+                binding.drawerLayout.closeDrawers()
+                runOnDefaultDispatcher {
+                    val summary = WhiteFinder.autoFindWhite(applicationContext)
+                    onMainDispatcher {
+                        Toast.makeText(applicationContext, summary, Toast.LENGTH_LONG).show()
                     }
                 }
                 return true

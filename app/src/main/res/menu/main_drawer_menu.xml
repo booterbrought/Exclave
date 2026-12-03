@@ -30,6 +30,13 @@
             android:title="@string/add_profile" />
     </group>
 
+    <group android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_find_white"
+            android:icon="@drawable/ic_baseline_manage_search_24"
+            android:title="@string/nav_find_white" />
+    </group>
+
     <group
         android:id="@+id/misc"
         android:checkableBehavior="single">

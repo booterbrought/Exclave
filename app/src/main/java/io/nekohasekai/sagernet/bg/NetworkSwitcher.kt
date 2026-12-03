@@ -40,18 +40,15 @@ object NetworkSwitcher {
     private var lastSwitchKey: String? = null
 
     /**
-     * Called on default network changes: when enabled and the running profile is not the one
-     * assigned to the current network type (Wi-Fi or mobile data), switch to it. The target is
-     * either an exact profile ("p:<id>") or a group ("g:<id>", switches to its last used
-     * profile); when no explicit target is set, the legacy per-group role is used.
+     * Current network type by the transport of the underlying physical network:
+     * ROLE_WIFI / ROLE_MOBILE, or null when it cannot be determined.
      */
-    suspend fun onNetworkChanged(network: Network?) {
-        if (!DataStore.autoSwitchNetwork) return
-        if (!SagerNet.started) return
+    fun detectNetworkRole(): String? {
         val connectivityManager =
             SagerNet.application.getSystemService(android.net.ConnectivityManager::class.java)
-                ?: return
-        var caps = network?.let { connectivityManager.getNetworkCapabilities(it) }
+                ?: return null
+        var caps = connectivityManager.activeNetwork
+            ?.let { connectivityManager.getNetworkCapabilities(it) }
         if (caps == null || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ||
             (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
                     && !caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))
@@ -67,13 +64,25 @@ object NetworkSwitcher {
                             || it.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))
                 }
         }
-        val role = when {
+        return when {
             caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> ROLE_WIFI
             caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> ROLE_MOBILE
-            else -> {
-                Logs.d("auto-switch: no wifi/cellular network (caps=$caps)")
-                return
-            }
+            else -> null
+        }
+    }
+
+    /**
+     * Called on default network changes: when enabled and the running profile is not the one
+     * assigned to the current network type (Wi-Fi or mobile data), switch to it. The target is
+     * either an exact profile ("p:<id>") or a group ("g:<id>", switches to its last used
+     * profile); when no explicit target is set, the legacy per-group role is used.
+     */
+    suspend fun onNetworkChanged(network: Network?) {
+        if (!DataStore.autoSwitchNetwork) return
+        if (!SagerNet.started) return
+        val role = detectNetworkRole() ?: run {
+            Logs.d("auto-switch: no wifi/cellular network")
+            return
         }
         val running = SagerDatabase.proxyDao.getById(DataStore.startedProfile) ?: return
 

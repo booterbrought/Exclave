@@ -3,12 +3,19 @@
     android:height="24dp"
     android:viewportWidth="200"
     android:viewportHeight="200">
-  <group android:scaleX="0.92"
-      android:scaleY="0.92"
-      android:translateX="8"
-      android:translateY="8">
+    <path
+        android:pathData="M30,95 A70,70 0 0,1 170,95"
+        android:strokeColor="#fff"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M58,128 A42,42 0 0,1 142,128"
+        android:strokeColor="#fff"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
     <path
         android:fillColor="#fff"
-        android:pathData="M55,145 a45,45 0 1,0 90,0 a45,45 0 1,0 -90,0 z M60,110 L45,45 L105,80 z M140,110 L155,45 L95,80 z"/>
-  </group>
+        android:pathData="M86,160 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 z" />
 </vector>

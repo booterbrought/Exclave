@@ -59,11 +59,10 @@ class GroupInterfaceAdapter(val context: ThemedActivity) : GroupManager.Interfac
         deleted: List<String>,
         duplicate: List<String>,
     ) {
-        if (changed == 0 && duplicate.isEmpty()) {
-            onMainDispatcher {
-                context.snackbar(context.getString(R.string.group_no_difference, group.displayName())).show()
-            }
-        } else {
+        onMainDispatcher {
+            context.snackbar(context.getString(R.string.subscription_updated, group.displayName())).show()
+        }
+        if (false) {
             var status = context.resources.getQuantityString(R.plurals.group_updated, changed, group.name, changed) + "\n\n"
             if (added.isNotEmpty()) {
                 status += context.getString(
@@ -87,14 +86,7 @@ class GroupInterfaceAdapter(val context: ThemedActivity) : GroupManager.Interfac
                 )
             }
 
-            onMainDispatcher {
-                MaterialAlertDialogBuilder(context).setTitle(
-                        context.getString(
-                                R.string.group_diff, group.displayName()
-                        )
-                ).setMessage(status.trim()).setPositiveButton(android.R.string.ok, null).show()
-            }
-        }
+    }
     }
 
     override suspend fun onUpdateFailure(group: ProxyGroup, message: String) {

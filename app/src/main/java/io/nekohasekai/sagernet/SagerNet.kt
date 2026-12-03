@@ -48,6 +48,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import go.Seq
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.bg.SubscriptionUpdater
+import io.nekohasekai.sagernet.bg.WhitePretestUpdater
 import io.nekohasekai.sagernet.bg.test.DebugInstance
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -138,6 +139,12 @@ class SagerNet : Application(),
         if (!isMainProcess) runOnDefaultDispatcher {
             runCatching {
                 SubscriptionUpdater.reconfigureUpdater()
+            }
+        }
+
+        runOnDefaultDispatcher {
+            runCatching {
+                WhitePretestUpdater.reconfigure()
             }
         }
 

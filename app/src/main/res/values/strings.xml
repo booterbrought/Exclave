@@ -181,6 +181,10 @@
     <string name="edit">Edit</string>
     <string name="share">Share</string>
     <string name="add_profile">Add profile</string>
+    <string name="nav_find_white">Auto-find white server</string>
+    <string name="auto_pretest_whites">Pre-test whites on mobile</string>
+    <string name="auto_pretest_whites_sum">Every 30 minutes while on Wi-Fi, white servers are tested over the mobile network. If the assigned one is dead, a working one is assigned automatically.</string>
+    <string name="subscription_updated">Subscription updated: %s</string>
     <string name="select_profile">Select profile</string>
     <string name="action_socks" translatable="false">SOCKS</string>
     <string name="action_http" translatable="false">HTTP</string>

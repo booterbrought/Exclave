@@ -58,6 +58,7 @@ import io.nekohasekai.sagernet.*
 import io.nekohasekai.sagernet.aidl.TrafficStats
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.GroupSwitcher
+import io.nekohasekai.sagernet.bg.WhiteFinder
 import io.nekohasekai.sagernet.bg.NetworkSwitcher
 import io.nekohasekai.sagernet.bg.QS_TILE_SLOTS
 import io.nekohasekai.sagernet.bg.tileIconRes
@@ -714,14 +715,14 @@ class ConfigurationFragment @JvmOverloads constructor(
             R.id.action_assign_tile -> {
                 runOnDefaultDispatcher {
                     val group = DataStore.currentGroup()
-                    val slotItems = (1..QS_TILE_SLOTS).map { slot ->
+                    val slotItems = (3..QS_TILE_SLOTS).map { slot ->
                         getString(R.string.qs_tile_slot_short, slot) + ": " + describeTileTarget(slot)
                     }.toTypedArray()
                     onMainDispatcher {
                         MaterialAlertDialogBuilder(requireContext())
                             .setTitle(R.string.qs_tile_assign)
                             .setItems(slotItems) { _, which ->
-                                showTileTargetChooser(which + 1, group)
+                                showTileTargetChooser(which + 3, group)
                             }
                             .show()
                     }
@@ -1086,13 +1087,13 @@ class ConfigurationFragment @JvmOverloads constructor(
     private fun showTileSlotPicker(onPicked: (Int) -> Unit) {
         runOnDefaultDispatcher {
             val items = ArrayList<String>()
-            for (slot in 1..QS_TILE_SLOTS) {
+            for (slot in 3..QS_TILE_SLOTS) {
                 items += getString(R.string.qs_tile_slot_short, slot) + ": " + describeTileTarget(slot)
             }
             onMainDispatcher {
                 MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.qs_tile_assign)
-                    .setItems(items.toTypedArray()) { _, which -> onPicked(which + 1) }
+                    .setItems(items.toTypedArray()) { _, which -> onPicked(which + 3) }
                     .setPositiveButton(android.R.string.cancel, null)
                     .show()
             }
@@ -1298,8 +1299,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 !it.useBrowserForwarder()
             }
             if (nameFilter) {
-                val words = DataStore.speedTestNameFilter.split(',', ';', ' ')
-                    .map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                val words = WhiteFinder.speedTestNameFilterWords()
                 if (words.isNotEmpty()) {
                     profilesUnfiltered = profilesUnfiltered.filter { p ->
                         val name = p.displayName().lowercase()
