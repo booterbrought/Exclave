@@ -12,3 +12,4 @@ jniLibs/
 go.work
 go.work.sum
 hs_err_*.log
+exclave-keystore-pass.txt
