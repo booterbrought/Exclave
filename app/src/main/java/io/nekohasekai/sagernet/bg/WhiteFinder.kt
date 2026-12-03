@@ -30,11 +30,13 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.TunImplementation
 import io.nekohasekai.sagernet.bg.test.V2RayTestInstance
+import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.Logs
+import kotlinx.coroutines.CancellationException
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.SPEED_TEST_CONNECT_TIMEOUT
 import java.net.ServerSocket
@@ -109,12 +111,38 @@ object WhiteFinder {
     }
 
     /**
+     * Update all subscriptions without UI feedback (changelog popups suppressed),
+     * used before sweeps so candidates are tested against a fresh server list.
+     * Skipped for groups already mid-update; failures are logged and ignored.
+     */
+    suspend fun updateSubscriptionsSilently() {
+        val oldUi = GroupManager.userInterface
+        GroupManager.userInterface = null
+        try {
+            SagerDatabase.groupDao.subscriptions().forEach { group ->
+                if (group.subscription == null) return@forEach
+                if (group.id in GroupUpdater.updating) return@forEach
+                try {
+                    GroupUpdater.executeUpdate(group, false)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    Logs.w(e)
+                }
+            }
+        } finally {
+            GroupManager.userInterface = oldUi
+        }
+    }
+
+    /**
      * Test white candidates one by one. [bindCellular]: bind the process to the mobile
      * network during the test (used while the device is on Wi-Fi). [switchIfMobile]:
      * on success actually switch the running profile (used when the current network is
      * mobile); on Wi-Fi only assign the found profile as the mobile target.
      */
     suspend fun sweep(bindCellular: Boolean, switchIfMobile: Boolean, context: Context): String {
+        updateSubscriptionsSilently()
         val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
         var bound = false
         try {
