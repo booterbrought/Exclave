@@ -44,7 +44,6 @@ fun tileServiceClass(slot: Int): Class<*> = when (slot) {
     3 -> GroupTileService3::class.java
     4 -> GroupTileService4::class.java
     5 -> GroupTileService5::class.java
-    6 -> GroupTileService6::class.java
     else -> error("bad slot $slot")
 }
 
@@ -54,7 +53,7 @@ fun tileIconRes(slot: Int): Int = when (slot) {
     3 -> R.drawable.ic_tile_group_3
     4 -> R.drawable.ic_tile_group_4
     5 -> R.drawable.ic_tile_group_5
-    else -> R.drawable.ic_tile_group_6
+    else -> error("bad slot $slot")
 }
 
 /**
@@ -289,9 +288,4 @@ class GroupTileService4 : GroupTileService() {
 @RequiresApi(24)
 class GroupTileService5 : GroupTileService() {
     override val slot: Int = 5
-}
-
-@RequiresApi(24)
-class GroupTileService6 : GroupTileService() {
-    override val slot: Int = 6
 }

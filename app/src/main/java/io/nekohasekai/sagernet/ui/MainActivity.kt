@@ -344,19 +344,21 @@ class MainActivity : ThemedActivity(),
     private fun setupDrawerToggles() {
         for (nav in listOf(binding.navView, binding.navViewBlack)) {
             nav.menu.findItem(R.id.nav_toggle_auto_switch)?.actionView?.let { view ->
-                val sw = view as androidx.appcompat.widget.SwitchCompat
-                sw.isChecked = DataStore.autoSwitchNetwork
-                sw.setOnCheckedChangeListener { _, checked ->
-                    DataStore.autoSwitchNetwork = checked
+                (view as SwitchCompat).apply {
+                    isChecked = DataStore.autoSwitchNetwork
+                    setOnCheckedChangeListener { _, checked ->
+                        DataStore.autoSwitchNetwork = checked
+                    }
                 }
             }
             nav.menu.findItem(R.id.nav_toggle_pretest)?.actionView?.let { view ->
-                val sw = view as androidx.appcompat.widget.SwitchCompat
-                sw.isChecked = DataStore.autoPretestWhites
-                sw.setOnCheckedChangeListener { _, checked ->
-                    DataStore.autoPretestWhites = checked
-                    runOnDefaultDispatcher {
-                        runCatching { WhitePretestUpdater.reconfigure() }
+                (view as SwitchCompat).apply {
+                    isChecked = DataStore.autoPretestWhites
+                    setOnCheckedChangeListener { _, checked ->
+                        DataStore.autoPretestWhites = checked
+                        runOnDefaultDispatcher {
+                            runCatching { WhitePretestUpdater.reconfigure() }
+                        }
                     }
                 }
             }
@@ -364,6 +366,11 @@ class MainActivity : ThemedActivity(),
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
+        // toggles: tapping anywhere on the row flips the switch; keep the drawer open
+        if (item.itemId == R.id.nav_toggle_auto_switch || item.itemId == R.id.nav_toggle_pretest) {
+            (item.actionView as? SwitchCompat)?.toggle()
+            return true
+        }
         if (item.isChecked) binding.drawerLayout.closeDrawers() else {
             return displayFragmentWithId(item.itemId)
         }
@@ -619,6 +626,7 @@ class MainActivity : ThemedActivity(),
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
         when (key) {
             Key.SERVICE_MODE -> onBinderDied()
+            Key.AUTO_SWITCH_NETWORK, Key.AUTO_PRETEST_WHITES -> setupDrawerToggles()
             Key.PROXY_APPS, Key.BYPASS_MODE, Key.INDIVIDUAL -> {
                 if (state.canStop) {
                     snackbar(getString(R.string.restart)).setAction(R.string.apply) {

@@ -25,6 +25,7 @@ import androidx.core.content.getSystemService
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.app
+import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 
 /**
  * Quick Settings tiles mirroring fork feature toggles: Auto-switch by network and
@@ -44,6 +45,16 @@ abstract class ToggleTileService : BaseTileService() {
     }
 
     override fun onClick() {
+        if (isLocked) {
+            unlockAndRun {
+                toggle()
+            }
+        } else {
+            toggle()
+        }
+    }
+
+    private fun toggle() {
         setChecked(!checked)
         updateTile()
     }
@@ -72,5 +83,9 @@ class PretestTileService : ToggleTileService() {
     override val checked: Boolean get() = DataStore.autoPretestWhites
     override fun setChecked(value: Boolean) {
         DataStore.autoPretestWhites = value
+        // keep the WorkManager periodic job in sync (same as the drawer switch)
+        runOnDefaultDispatcher {
+            runCatching { WhitePretestUpdater.reconfigure() }
+        }
     }
 }

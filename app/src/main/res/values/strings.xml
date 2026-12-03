@@ -322,7 +322,6 @@
     <string name="qs_tile_group_3">Exclave: subscription 3</string>
     <string name="qs_tile_group_4">Exclave: subscription 4</string>
     <string name="qs_tile_group_5">Exclave: subscription 5</string>
-    <string name="qs_tile_group_6">Exclave: subscription 6</string>
     <string name="connection_test_domain_not_found">Domain not found</string>
     <string name="connection_test_refused">Connection refused</string>
     <string name="connection_test_unreachable">Unreachable</string>
